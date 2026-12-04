@@ -1,6 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
 #include <iostream>
+#include <limits>
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();

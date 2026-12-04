@@ -46,7 +46,7 @@ bool InfinityBoard::is_win(const bgf::Player<char>& player) const {
     return false;
 }
 
-bool InfinityBoard::is_draw(const bgf::Player<char>& player) const {
+bool InfinityBoard::is_draw(const bgf::Player<char>&) const {
     // In Infinity Tic-Tac-Toe, a draw is not possible since the board can always be cleared.
     return false;
 }

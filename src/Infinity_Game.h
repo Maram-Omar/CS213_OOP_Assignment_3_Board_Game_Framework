@@ -1,5 +1,7 @@
 #include "BoardGame_Framework.h"
 #include <queue>
+#include <utility>
+#include <vector>
 
 class InfinityBoard : public bgf::Board<char> {
 private:
