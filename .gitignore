@@ -1,0 +1,14 @@
+# Compiled files
+*.exe
+*.o
+*.obj
+
+# Visual Studio Code
+.vscode/
+
+# Debug files
+*.pdb
+*.ilk
+
+# Temporary files
+*.tmp
