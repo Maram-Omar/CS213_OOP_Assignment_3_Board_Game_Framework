@@ -64,5 +64,58 @@ std::vector<bgf::Move<char>> InfinityBoard::get_valid_moves(char symbol) const {
     return moves;
 }
 
+using namespace std;
+
+array<shared_ptr<bgf::Player<char>>, 2>
+game_2_UI::setup_players() {
+
+    array<shared_ptr<bgf::Player<char>>, 2> players;
+
+    for (int i = 0; i < 2; i++) {
+
+        string label = "Player " + to_string(i + 1);
+
+        string name = prompt_player_name(label);
+
+        bgf::PlayerType type = prompt_player_type(label);
+
+        char symbol = (i == 0) ? 'X' : 'O';
+
+        if (type == bgf::PlayerType::HUMAN) {
+            players[i] = make_shared<bgf::Player<char>>(
+                name, symbol, bgf::PlayerType::HUMAN
+            );
+        }
+        else if (type == bgf::PlayerType::RANDOM) {
+            players[i] = make_shared<bgf::RandomPlayer<char>>(
+                name, symbol
+            );
+        }
+    }
+
+    return players;
+}
+
+
+optional<bgf::Move<char>> game_2_UI::get_human_move(
+    const bgf::Player<char>& player
+) {
+
+    int row, col;
+
+    cout << player.get_name()
+         << " (" << player.get_symbol()
+         << "), enter row and column: ";
+
+    while (!(cin >> row >> col)) {
+
+        cin.clear();
+        cin.ignore(1000, '\n');
+
+        cout << "Invalid input. Enter row and column: ";
+    }
+
+    return bgf::Move<char>(row, col, player.get_symbol());
+}
 
 
