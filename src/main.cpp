@@ -1,11 +1,19 @@
 #include "BoardGame_Framework.h"
 #include "XO_Game.h"
+#include "Infinity_Game.h"
 #include <iostream>
-#include <limits>
 
 void play_xo() {
     auto ui = std::make_shared<XOConsoleUI>();
     auto board = std::make_shared<XOBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
+void play_infinity() {
+    auto ui = std::make_shared<game_2_UI>();
+    auto board = std::make_shared<InfinityBoard>();
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -18,6 +26,7 @@ int main() {
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
             << "1. Classic X-O (3x3)\n"
+            << "2.infinity X-O\n "
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -34,10 +43,16 @@ int main() {
         case 1:
             play_xo();
             break;
+        case 2:
+            play_infinity();
+            break;
         default:
             std::cout << "Invalid choice. Try again.\n";
             break;
         }
+        
+
+
     }
     return 0;
 }
