@@ -24,3 +24,17 @@ public:
     std::unique_ptr<bgf::Board<int>> clone() const override;
     std::vector<bgf::Move<int>> get_valid_moves(int symbol) const override;
 };
+
+class NumericalConsoleUI : public bgf::ConsoleUI<int> {
+    private:
+        bgf::PlayerType prompt_player_type(const std::string& label);
+        
+    public:
+        NumericalConsoleUI();
+
+        std::array<std::shared_ptr<bgf::Player<int>>, 2>
+        setup_players() override;
+
+        std::optional<bgf::Move<int>>
+        get_human_move(const bgf::Player<int>& player) override;
+};
