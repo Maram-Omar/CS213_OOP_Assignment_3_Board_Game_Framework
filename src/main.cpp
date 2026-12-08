@@ -27,7 +27,6 @@ int main() {
         std::cout << "\n==============================\n"
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
-            
             << "1. Numerical Tic Tac Toe (3x3)\n"
             << "2. infinity X-O\n "
             << "0. Exit\n"
