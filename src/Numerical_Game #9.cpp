@@ -1,124 +1,163 @@
-#include "Numerical_Game #9.h"
+
+#include "Pyramid_Game#8.h"
 #include <iostream>
-#include <limits>
-#include <utility>
 #include <memory>
 #include <vector>
+#include <sstream>
 
-NumericalBoard::NumericalBoard() : bgf::Board<int>(3,3,0) {}
 
-bool NumericalBoard::is_valid_number(int number) const {
-    return number >= 1 && number <= 9;
-}
+PyramidBoard::PyramidBoard(): bgf::Board<char>(3, 5, ' '){}
 
-bool NumericalBoard::is_number_used(int number) const {
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < columns; j++) {
-            if (board[i][j] == number) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
+bool PyramidBoard::update_board(const bgf::Move<char>& move){
 
-bool NumericalBoard::update_board(const bgf::Move<int>& move) {
     int x = move.get_x();
     int y = move.get_y();
-    int number = move.get_symbol();
+    char symbol = move.get_symbol(); // x or o
 
-    if (!in_bounds(x, y) || board[x][y] != 0) {
+    if(!in_bounds(x,y)){
         return false;
     }
 
-    if (!is_valid_number(number) ||
-        is_number_used(number) ||
-        number % 2 != (n_moves % 2 == 0 ? 1 : 0)) {
-        return false;
+    if((x == 0 && y != 2 )|| (x == 1 && (y < 1 || y > 3))){
+        return false;   //check suitable cells
     }
 
-    board[x][y] = number;
-    ++n_moves;
+    if(board[x][y] != ' '){
+        return false;  // check if cell is empty or occupied
+    }
+
+    if (symbol != 'X' && symbol != 'O'){
+        return false;   //check valid inputs from player
+    }
+
+    board[x][y] = symbol; //place symbol on board
+    n_moves++;
     return true;
 }
 
-bool NumericalBoard::is_win(const bgf::Player<int>& player) const {
-    // Check rows
-    for (int i = 0; i < 3; i++) {
-        if (board[i][0] != 0 &&
-            board[i][1] != 0 &&
-            board[i][2] != 0 &&
-            board[i][0] + board[i][1] + board[i][2] == 15) {
-            return true;
-        }
-    }
 
-    // Check columns
-    for (int j = 0; j < 3; j++) {
-        if (board[0][j] != 0 &&
-            board[1][j] != 0 &&
-            board[2][j] != 0 &&
-            board[0][j] + board[1][j] + board[2][j] == 15) {
-            return true;
-        }
-    }
+bool PyramidBoard::is_win(const bgf::Player<char>& player) const{
 
-    // Check main diagonal
-    if (board[0][0] != 0 &&
-        board[1][1] != 0 &&
-        board[2][2] != 0 &&
-        board[0][0] + board[1][1] + board[2][2] == 15) {
+    char symbol = player.get_symbol();
+
+    //check middle column
+    if (board[0][2] == symbol &&
+        board[1][2] == symbol &&
+        board[2][2] == symbol) {
         return true;
     }
 
-    // Check secondary diagonal
-    if (board[0][2] != 0 &&
-        board[1][1] != 0 &&
-        board[2][0] != 0 &&
-        board[0][2] + board[1][1] + board[2][0] == 15) {
+    //check middle row
+    if(board[1][1] == symbol &&
+       board[1][2] == symbol &&
+       board[1][3] == symbol){
         return true;
     }
 
-    return false;
+    //check first first 3 cells in bottom row
+    if(board[2][0] == symbol &&
+       board[2][1] == symbol &&
+       board[2][2] == symbol){
+        return true;
+    }
+
+    //check middle 3 rows in bottom cells
+    if(board[2][1] == symbol &&
+       board[2][2] == symbol &&
+       board[2][3] == symbol){
+        return true;
+    }
+
+    //check last three cells in bottom row
+    if(board[2][2] == symbol &&
+       board[2][3] == symbol &&
+       board[2][4] == symbol){
+        return true;
+    }
+
+    //check right diagonal
+    if(board[0][2] == symbol &&
+       board[1][3] == symbol &&
+       board[2][4] == symbol){
+        return true;
+    }
+
+    // check left diagonal
+    if (board[0][2] == symbol &&
+        board[1][1] == symbol &&
+        board[2][0] == symbol){
+        return true;
+    }
+
+    return false; // no win condition has been found
 }
 
-bool NumericalBoard::is_draw(const bgf::Player<int>& player) const {
-    return n_moves == 9 && !is_win(player);
+
+bool PyramidBoard::is_draw(const bgf::Player<char>& player) const{
+    return n_moves >= 9; // if all 9 cells got occupied and no winner
 }
 
-bool NumericalBoard::undo_move(const bgf::Move<int>& move) {
+
+bool PyramidBoard::undo_move(const bgf::Move<char>& move){
+
     int x = move.get_x();
     int y = move.get_y();
 
-    if (!in_bounds(x, y) || board[x][y] != move.get_symbol()) {
+    if(!in_bounds(x,y)){
         return false;
     }
 
-    board[x][y] = 0;
-    --n_moves;
+    // check if the position belongs to the Pyramid
+    if((x == 0 && y != 2) || (x == 1 && (y < 1 || y > 3))){
+        return false;
+    }
+
+    // check valid symbol
+    if(move.get_symbol() != 'X' && move.get_symbol() != 'O'){
+        return false;
+    }
+
+    // check if the cell contains the same symbol
+    if(board[x][y] != move.get_symbol()){
+        return false;
+    }
+
+    // prevent the move counter from becoming negative
+    if(n_moves <= 0){
+        return false;
+    }
+
+    board[x][y] = ' ';    // make cell empty
+    n_moves--;
     return true;
 }
 
-std::unique_ptr<bgf::Board<int>> NumericalBoard::clone() const {
-    return std::make_unique<NumericalBoard>(*this);
+
+std::unique_ptr<bgf::Board<char>> PyramidBoard::clone() const {
+    return std::make_unique<PyramidBoard>(*this);
 }
 
-std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
-    std::vector<bgf::Move<int>> moves;
 
-    if (symbol != 1 && symbol != 2) {
+std::vector<bgf::Move<char>> // return all valid moves
+PyramidBoard::get_valid_moves(char symbol) const{
+
+    std::vector<bgf::Move<char>> moves;
+
+    // check valid symbol
+    if(symbol != 'X' && symbol != 'O'){
         return moves;
     }
 
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < columns; j++) {
-            if (board[i][j] == 0) {
-                for (int number = 1; number <= 9; number++) {
-                    if (number % 2 == symbol % 2 &&
-                        !is_number_used(number)) {
-                        moves.emplace_back(i, j, number);
-                    }
-                }
+    for(int i = 0 ;i < rows ; i++){
+        for(int j = 0 ; j < columns ; j++){
+
+            // ignore cells outside pyramid
+            if((i == 0 && j != 2) || (i == 1 && (j < 1 || j > 3))){
+                continue;
+            }
+
+            if(board[i][j] == ' '){ //valid move
+                moves.push_back(bgf::Move<char>(i, j, symbol)); // add a valid move to the vector
             }
         }
     }
@@ -126,88 +165,62 @@ std::vector<bgf::Move<int>> NumericalBoard::get_valid_moves(int symbol) const {
     return moves;
 }
 
-NumericalConsoleUI::NumericalConsoleUI()
-    : bgf::ConsoleUI<int>(3) {
+
+PyramidConsoleUI::PyramidConsoleUI():bgf::ConsoleUI<char>(3){}
+
+
+//create human and another random player
+std::array<std::shared_ptr<bgf::Player<char>>, 2>
+PyramidConsoleUI::setup_players(){
+
+    std::string name1;
+
+    std::cout<<"Enter your name: "; // ask first player to enter name
+    std::getline(std::cin>>std::ws,name1);
+
+    //array consists of the 2 players
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> players ={
+        std::make_shared<bgf::Player<char>>(
+            name1, 'X', bgf::PlayerType::HUMAN),
+
+        std::make_shared<bgf::RandomPlayer<char>>(
+            "Computer", 'O')
+    };  // Human using X and random player using O
+
+    return players;
 }
 
 
-std::array<std::shared_ptr<bgf::Player<int>>, 2>
-NumericalConsoleUI::setup_players() 
-{
-    auto create_player = [this](const std::string& label, int symbol)
-        -> std::shared_ptr<bgf::Player<int>> {
+std::optional<bgf::Move<char>>
+PyramidConsoleUI::get_human_move(const bgf::Player<char>& player){
 
-        std::string name = prompt_player_name(label);
-        bgf::PlayerType type = prompt_player_type(label);
+    int x;
+    int y;
+    std::string line;
 
-        switch (type) {
-        case bgf::PlayerType::RANDOM:
-            return std::make_shared<bgf::RandomPlayer<int>>(name, symbol);
+    std::cout<<player.get_name()
+             << " (" << player.get_symbol()
+             << "), enter row and column: "; //ask player 1 to enter row and column
 
-        case bgf::PlayerType::HUMAN:
-        default:
-            return std::make_shared<bgf::Player<int>>(
-                name, symbol, bgf::PlayerType::HUMAN);
-        }
-    };
-    return {
-        create_player("Player 1 (Odd)", 1),
-        create_player("Player 2 (Even)", 2)
-    };
-}
-
-
-bgf::PlayerType NumericalConsoleUI::prompt_player_type(
-    const std::string& label) {
-    int choice;
-    std::cout << "Choose " << label << " type:\n"
-        << "1. Human\n"
-        << "2. Random Computer\n> ";
-    while (!(std::cin >> choice) || choice < 1 || choice > 2) {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid choice. Enter 1 or 2: ";
+    // read the complete input line
+    if(!std::getline(std::cin, line)){
+        return std::nullopt;
     }
-    return (choice == 2)
-        ? bgf::PlayerType::RANDOM
-        : bgf::PlayerType::HUMAN;
-}
 
+    // read the two coordinates from the line
+    std::istringstream input(line);
 
-std::optional<bgf::Move<int>>
-NumericalConsoleUI::get_human_move(const bgf::Player<int>& player) {
-
-    int x, y, number;
-    while (true) {
-        std::cout << "\n" << player.get_name()
-            << ", enter row, column and number: ";
-        if (!(std::cin >> x >> y >> number)) {
-            std::cin.clear();
-            std::cin.ignore(
-                std::numeric_limits<std::streamsize>::max(), '\n'
-            );
-            std::cout << "Invalid input. Please enter numbers only.\n";
-            continue;
-        }
-        // Check if the number was already used
-        const bgf::Board<int>* currentBoard = player.get_board_ptr();
-        bool used = false;
-        if (currentBoard) {
-            const auto& matrix = currentBoard->get_board_matrix();
-            for (int i = 0; i < 3; i++) {
-                for (int j = 0; j < 3; j++) {
-                    if (matrix[i][j] == number) {
-                        used = true;
-                    }
-                }
-            }
-        }
-        if (used) {
-            std::cout << "This number has already been used. "
-                      << "Choose another number.\n";
-            continue;
-        }
-        return bgf::Move<int>(x, y, number);
+    // check if both coordinates are integers
+    if(!(input >> x >> y)){
+        return std::nullopt;
     }
-}
 
+    // reject extra characters or extra numbers
+    std::string extra;
+
+    if(input >> extra){
+        return std::nullopt;
+    }
+
+    return bgf::Move<char>(x, y, player.get_symbol()); // create player's move
+}
