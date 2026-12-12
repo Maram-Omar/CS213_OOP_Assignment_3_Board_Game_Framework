@@ -1,4 +1,3 @@
-
 #include "Pyramid_Game#8.h"
 #include <iostream>
 #include <memory>
@@ -88,40 +87,6 @@ bool PyramidBoard::is_win(const bgf::Player<char>& player) const{
 
 bool PyramidBoard::is_draw(const bgf::Player<char>& player) const{
     return n_moves >= 9; // if all 9 cells got occupied and no winner
-}
-
-bool PyramidBoard::undo_move(const bgf::Move<char>& move){
-    int x = move.get_x();
-    int y = move.get_y();
-    char symbol = move.get_symbol();
-
-    if(!in_bounds(x,y)){
-        return false;
-    }
-
-    if((x == 0 && y != 2) || (x == 1 && (y < 1 || y > 3))){
-        return false; // check suitable cells
-    }
-
-    if(symbol != 'X' && symbol != 'O'){
-        return false;
-    }
-
-    if(board[x][y] != symbol){
-        return false; // check if cell contains the same symbol
-    }
-
-    if(n_moves <= 0){
-        return false;
-    }
-
-    board[x][y] = ' '; // make cell empty
-    n_moves--;
-    return true;
-}
-
-std::unique_ptr<bgf::Board<char>> PyramidBoard::clone() const {
-    return std::make_unique<PyramidBoard>(*this);
 }
 
 // return all valid moves
