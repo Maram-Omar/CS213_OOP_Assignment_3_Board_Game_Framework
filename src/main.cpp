@@ -11,7 +11,8 @@
 #include "Infinity_Game.h"
 #include "MemoryTicTacToe.h"
 #include <iostream>
-
+#include <memory>
+#include <limits>
 
 void playSUS(){
     auto ui = std::make_shared<SUSConsoleUI>();
@@ -68,8 +69,8 @@ void play_diamond() {
 }
 
 void playFourByFour() {
-    auto ui = std::make_shared<FourByFourUI>();
     auto board = std::make_shared<FourbyFourBoard>();
+    auto ui = std::make_shared<FourByFourUI>(board.get());
     auto players = ui->setup_players();
 
     bgf::GameEngine<char> game(board, players, ui);
@@ -118,15 +119,15 @@ int main() {
             << "   FCAI Board Games Menu\n"
             << "==============================\n"
             << "1. SUS\n"
-            << "2. Four-in-a-row\n "
+            << "2. Four-in-a-row\n"
             << "3. 5x5 Tic Tac Toe\n"
             << "4. Word Tic Tac Toe\n"
             << "5. Misere Tic Tac Toe\n"
-            << "6. Diamond Tic Tac Toe\n "
+            << "6. Diamond Tic Tac Toe\n"
             << "7. 4x4 Tic Tac Toe\n"
             << "8. Pyramid Tic Tac Toe\n"
             << "9. Numerical Tic Tac Toe\n"
-            << "10. infinity X-O\n "
+            << "10. Infinity X-O\n"
             << "11. Memory Tic Tac Toe\n"
             << "0. Exit\n";
 
@@ -135,9 +136,10 @@ int main() {
         while (true) {
             std::cout << "Choose a game: ";
 
-            if (std::cin >> choice && choice >= 0 && choice <= 4) {
+            if (std::cin >> choice && choice >= 0 && choice <= 11) {
                 break;
             }
+
             std::cout << "Invalid choice. Please try again.\n";
             std::cin.clear();
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
@@ -145,7 +147,7 @@ int main() {
 
         if (choice == 0) break;
 
-        switch (choice) {  
+        switch (choice) {
         case 1:
             playSUS();
             break;
@@ -179,10 +181,8 @@ int main() {
         case 11:
             playMemoryTicTacToe();
             break;
-        default:
-            std::cout << "Invalid choice. Try again.\n";
-            break;
         }
     }
+
     return 0;
 }
