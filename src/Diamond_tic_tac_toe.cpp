@@ -2,9 +2,6 @@
 
 namespace bgf {
 
-    // =========================================================
-    // DiamondBoard
-    // =========================================================
 
     DiamondBoard::DiamondBoard() : Board<char>(SIZE, SIZE, INVALID) {
         for (int i = 0; i < SIZE; ++i)
@@ -12,15 +9,12 @@ namespace bgf {
                 if (is_diamond_cell(i, j))
                     board[i][j] = BLANK;
     }
-
-    // A cell belongs to the diamond if its Manhattan distance from the center is <= 3
     bool DiamondBoard::is_diamond_cell(int x, int y) {
         return std::abs(x - CENTER) + std::abs(y - CENTER) <= CENTER;
     }
 
     bool DiamondBoard::update_board(const Move<char>& move) {
         int x = move.get_x(), y = move.get_y();
-        // cells outside the diamond hold INVALID, so they fail the BLANK check too
         if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
         if (move.get_symbol() != 'X' && move.get_symbol() != 'O') return false;
 
@@ -37,12 +31,7 @@ namespace bgf {
         --n_moves;
         return true;
     }
-
-    // Win = a line of 3 and a line of 4 (same symbol) in DIFFERENT directions.
-    // Two lines in different directions can share at most one cell, so that
-    // part of the rule is automatic.
     bool DiamondBoard::has_win(char s) const {
-        // directions: horizontal, vertical, diagonal, anti-diagonal
         static const int DR[4] = { 0, 1, 1, 1 };
         static const int DC[4] = { 1, 0, 1, -1 };
 
@@ -93,14 +82,9 @@ namespace bgf {
         return moves;
     }
 
-    // =========================================================
-    // DiamondAIPlayer
-    // =========================================================
-
     DiamondAIPlayer::DiamondAIPlayer(std::string name, char symbol)
         : Player<char>(name, symbol, PlayerType::AI) {}
 
-    // Prefer cells near the center and next to my own marks
     int DiamondAIPlayer::position_score(const DiamondBoard& b, int x, int y, char me) const {
         int score = 2 * (DiamondBoard::CENTER - (std::abs(x - DiamondBoard::CENTER)
                                                + std::abs(y - DiamondBoard::CENTER)) + DiamondBoard::CENTER);
@@ -156,10 +140,6 @@ namespace bgf {
         return best_move;
     }
 
-    // =========================================================
-    // DiamondUI
-    // =========================================================
-
     DiamondUI::DiamondUI() : ConsoleUI<char>(3) {}
 
     std::array<std::shared_ptr<Player<char>>, 2> DiamondUI::setup_players() {
@@ -194,4 +174,4 @@ namespace bgf {
         return Move<char>(x, y, player.get_symbol());
     }
 
-} // namespace bgf
+} 
