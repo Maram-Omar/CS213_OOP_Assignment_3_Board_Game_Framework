@@ -1,6 +1,7 @@
 #include "BoardGame_Framework.h"
 #include "Infinity_Game.h"
 #include "Numerical_Game #9.h"
+#include "Misere_Tic_Tac_Toe.h"
 #include <iostream>
 
 
@@ -21,6 +22,14 @@ void play_infinity() {
     bgf::GameEngine<char> game(board, players, ui);
     game.run();
 }
+void play_misere() {
+    auto ui = std::make_shared<bgf::MisereUI>();
+    auto board = std::make_shared<bgf::MisereBoard>();
+    auto players = ui->setup_players();
+
+    bgf::GameEngine<char> game(board, players, ui);
+    game.run();
+}
 
 int main() {
     while (true) {
@@ -29,6 +38,7 @@ int main() {
             << "==============================\n"
             << "1. Numerical Tic Tac Toe (3x3)\n"
             << "2. infinity X-O\n "
+            <<"3. Misere Tic Tac Toe\n"
             << "0. Exit\n"
             << "Choose a game: ";
 
@@ -47,6 +57,9 @@ int main() {
             break;
         case 2:
             play_infinity();
+            break;
+        case 3:
+            play_misere();
             break;
         default:
             std::cout << "Invalid choice. Try again.\n";
