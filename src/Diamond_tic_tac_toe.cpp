@@ -1,6 +1,6 @@
-#include "Diamond_Tic_Tac_Toe.h"
+#include "Diamond_tic_tac_toe.h"
 
-namespace bgf {
+
 
 
     DiamondBoard::DiamondBoard() : Board<char>(SIZE, SIZE, INVALID) {
@@ -13,7 +13,7 @@ namespace bgf {
         return std::abs(x - CENTER) + std::abs(y - CENTER) <= CENTER;
     }
 
-    bool DiamondBoard::update_board(const Move<char>& move) {
+    bool DiamondBoard::update_board(const bgf::Move<char>& move) {
         int x = move.get_x(), y = move.get_y();
         if (!in_bounds(x, y) || board[x][y] != BLANK) return false;
         if (move.get_symbol() != 'X' && move.get_symbol() != 'O') return false;
@@ -23,7 +23,7 @@ namespace bgf {
         return true;
     }
 
-    bool DiamondBoard::undo_move(const Move<char>& move) {
+    bool DiamondBoard::undo_move(const bgf::Move<char>& move) {
         int x = move.get_x(), y = move.get_y();
         if (!in_bounds(x, y) || !is_diamond_cell(x, y) || board[x][y] == BLANK) return false;
 
@@ -61,20 +61,20 @@ namespace bgf {
         return false;
     }
 
-    bool DiamondBoard::is_win(const Player<char>& player) const {
+    bool DiamondBoard::is_win(const bgf::Player<char>& player) const {
         return has_win(player.get_symbol());
     }
 
-    bool DiamondBoard::is_draw(const Player<char>& player) const {
+    bool DiamondBoard::is_draw(const bgf::Player<char>& player) const {
         return n_moves == TOTAL_CELLS && !has_win(player.get_symbol());
     }
 
-    std::unique_ptr<Board<char>> DiamondBoard::clone() const {
+    std::unique_ptr<bgf::Board<char>> DiamondBoard::clone() const {
         return std::make_unique<DiamondBoard>(*this);
     }
 
-    std::vector<Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
-        std::vector<Move<char>> moves;
+    std::vector<bgf::Move<char>> DiamondBoard::get_valid_moves(char symbol) const {
+        std::vector<bgf::Move<char>> moves;
         for (int i = 0; i < SIZE; ++i)
             for (int j = 0; j < SIZE; ++j)
                 if (board[i][j] == BLANK)
@@ -83,7 +83,7 @@ namespace bgf {
     }
 
     DiamondAIPlayer::DiamondAIPlayer(std::string name, char symbol)
-        : Player<char>(name, symbol, PlayerType::AI) {}
+        : Player<char>(name, symbol, bgf::PlayerType::AI) {}
 
     int DiamondAIPlayer::position_score(const DiamondBoard& b, int x, int y, char me) const {
         int score = 2 * (DiamondBoard::CENTER - (std::abs(x - DiamondBoard::CENTER)
@@ -98,8 +98,8 @@ namespace bgf {
         return score;
     }
 
-    std::optional<Move<char>> DiamondAIPlayer::choose_move() {
-        const Board<char>* real = get_board_ptr();
+    std::optional<bgf::Move<char>> DiamondAIPlayer::choose_move() {
+        const bgf::Board<char>* real = get_board_ptr();
         if (!real) return std::nullopt;
 
         auto cloned = real->clone();
@@ -109,7 +109,7 @@ namespace bgf {
         char me = symbol;
         char opp = (me == 'X') ? 'O' : 'X';
 
-        std::optional<Move<char>> best_move;
+        std::optional<bgf::Move<char>> best_move;
         int best_score = std::numeric_limits<int>::min();
 
         for (const auto& m : b->get_valid_moves(me)) {
@@ -142,26 +142,26 @@ namespace bgf {
 
     DiamondUI::DiamondUI() : ConsoleUI<char>(3) {}
 
-    std::array<std::shared_ptr<Player<char>>, 2> DiamondUI::setup_players() {
-        std::array<std::shared_ptr<Player<char>>, 2> players;
+    std::array<std::shared_ptr<bgf::Player<char>>, 2> DiamondUI::setup_players() {
+        std::array<std::shared_ptr<bgf::Player<char>>, 2> players;
         const char symbols[2] = { 'X', 'O' };
         const char* labels[2] = { "Player 1 (X)", "Player 2 (O)" };
 
         for (int i = 0; i < 2; ++i) {
             std::string name = prompt_player_name(labels[i]);
-            PlayerType type = prompt_player_type(labels[i]);
+            bgf::PlayerType type = prompt_player_type(labels[i]);
 
-            if (type == PlayerType::RANDOM)
-                players[i] = std::make_shared<RandomPlayer<char>>(name, symbols[i]);
-            else if (type == PlayerType::AI)
+            if (type == bgf::PlayerType::RANDOM)
+                players[i] = std::make_shared<bgf::RandomPlayer<char>>(name, symbols[i]);
+            else if (type == bgf::PlayerType::AI)
                 players[i] = std::make_shared<DiamondAIPlayer>(name, symbols[i]);
             else
-                players[i] = std::make_shared<Player<char>>(name, symbols[i], PlayerType::HUMAN);
+                players[i] = std::make_shared<bgf::Player<char>>(name, symbols[i], bgf::PlayerType::HUMAN);
         }
         return players;
     }
 
-    std::optional<Move<char>> DiamondUI::get_human_move(const Player<char>& player) {
+    std::optional<bgf::Move<char>> DiamondUI::get_human_move(const bgf::Player<char>& player) {
         int x, y;
         std::cout << player.get_name() << " (" << player.get_symbol()
                   << ") enter row and column (0-6): ";
@@ -171,7 +171,7 @@ namespace bgf {
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             return std::nullopt;
         }
-        return Move<char>(x, y, player.get_symbol());
+        return bgf::Move<char>(x, y, player.get_symbol());
     }
 
-} 
+
